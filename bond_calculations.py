@@ -1,14 +1,11 @@
 """Core financial calculations for the simple amortizing bond model."""
 
 from __future__ import annotations
-
 import calendar
 import math
 from datetime import date
 from typing import Sequence
-
 import numpy as np
-
 
 DEFAULT_DENOMINATION = 5_000
 
@@ -18,7 +15,7 @@ def _truncate(value: float, decimals: int = 6) -> float:
     factor = 10**decimals
     # Round out sub-1e-12 IEEE 754 noise before truncating so e.g. 99.99999999999999 -> 100.0
     truncated = math.trunc(round(value, 12) * factor) / factor
-    return 0.0 if truncated == 0.0 else truncated
+    return 0.0 if truncated == 0.0 else truncated # makes -0.0 into 0.0
 
 
 def compute_prefunded_fees(
@@ -157,12 +154,13 @@ def solve_model_arbitrary_revenue(
             if total_capi[i] > irs_limit:
                 prev_total = total_capi[i - 1] if i > 0 else 0.0
                 capped = -max(irs_limit - prev_total, 0.0)
-                cap_int[i] = 0.0 if capped == 0.0 else capped
+                cap_int[i] = 0.0 if capped == 0.0 else capped # makes -0.0 into 0.0
 
     cap_int = np.where(cap_int == 0.0, 0.0, cap_int)
     return principal, interest, cap_int
 
 
+# TODO: allow user to select compounding frequency
 def pricing(cpn: float, yld: float, num_periods: float) -> float:
     """Calculate bond price per $100 face value, assuming semiannual compounding.
 
@@ -225,7 +223,7 @@ def sources_and_uses(
     )
 
     total_capi = float(-np.sum(capi))
-    total_capi = 0.0 if total_capi == 0.0 else total_capi
+    total_capi = 0.0 if total_capi == 0.0 else total_capi # makes -0.0 into 0.0
 
     total_prefunded_fees = float(-np.sum(prefunded_fees)) if prefunded_fees is not None else 0.0
     total_prefunded_fees = 0.0 if total_prefunded_fees == 0.0 else total_prefunded_fees

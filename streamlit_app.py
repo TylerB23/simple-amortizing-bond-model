@@ -1,9 +1,14 @@
 """Streamlit GUI for the Simple Bond Modeling App."""
 
+# TODO: Add bond year ending and revenue available to DS chart
+# TODO: Add a totals row at bottom of DS chart
+# TODO: swap from matplotlib to pyplot so the chart can be interactive
+# TODO: Add a simple utility to generate a revenue curve with constant growth
+# TODO: develop full list of warnings, organize them together in the code
+# TODO: add box for user to change principal denomination
+
 from __future__ import annotations
-
 from datetime import date
-
 import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
@@ -27,7 +32,7 @@ BAR_WIDTH_DAYS = 270
 
 def render_header() -> None:
     """Render the app title and introductory description."""
-    st.markdown("# Simple Bond Modeling App, v2")
+    st.markdown("# Simple Bond Modeling App, v2.5")
     st.markdown(
         """This is a simple app for putting together fully amortizing muni
     bond models. The _Inputs_ section below includes all the parameters for the
@@ -40,10 +45,12 @@ def render_header() -> None:
     bonds - to see how the sources and uses change."""
     )
     st.markdown(
-        """This is version two, which
-    added date-based inputs, arbitrary revenue inputs, a debt service coverage
-    ratio, automatically calculated capitalized interest, and arbitrary ongoing
-    expenses."""
+        """This is version 2.5, which made many small bug fixes and improvements.
+        That includes persistent state so updating closing/maturity dates doesn't
+        reset the revenue, more explicit error catching and warning messages for
+        the user, and correct handling of leap years, among other things.
+        This version also breaks out prefunded fees from capitalized interest.
+    """
     )
     st.markdown("## Inputs")
     st.divider()
@@ -288,6 +295,7 @@ def main() -> None:
         params["yld"] / 100.0,
         params["num_periods"],
     )
+
     sources, uses = sources_and_uses(
         principal,
         interest,
