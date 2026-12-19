@@ -1,7 +1,5 @@
 streamlit
 numpy
 matplotlib
-sympy
 pandas
-datetime
 python-dateutil
